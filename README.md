@@ -42,13 +42,30 @@
 
 ## 获取 token：抓包教程
 
-泰能天然气平台通过微信 OAuth 登录，登录成功后会 302 跳转到：
+泰能天然气平台通过微信 OAuth 登录。授权完成后，微信会访问回调地址：
 
 ```
-http://cloudselfhelp-mobile.eslink.cc/#/index?token=<TOKEN>&opid=<OPID>
+GET https://channel-wechatserver.eslink.cc/co/channel/oauth/callback?menu=...&code=...&state=isvmode&appid=...
 ```
 
-其中的 `token` 就是本集成需要的凭证。它无法在服务端自动刷新（见下方「关于 token 有效期」），所以需要你手动抓一次包取得。
+这个请求返回 **302**，响应头 `Location` 里带着 token：
+
+```
+Location: http://cloudselfhelp-mobile.eslink.cc/#/index?token=<TOKEN>&opid=<OPID>
+```
+
+其中的 `token`（32 位十六进制字符串）就是本集成需要的凭证。
+
+> 注意：token 位于 URL 的 `#` 之后，浏览器跳转时**不会**把它发给服务器，所以在 `cloudselfhelp-mobile.eslink.cc` 的请求 URL 里是找不到 token 的。请按下面的位置去找。
+
+token 能在两个位置找到，任选其一：
+
+1. **（推荐）** `channel-wechatserver.eslink.cc` 域名下 `GET /co/channel/oauth/callback` 请求的 **响应头 `Location`**。
+2. `oauth/callback` 之后紧接着的 `cloudselfhelp-mobile.eslink.cc` 域名 `POST` 接口（如 `/cloudselfhelp/login`、`/utility/en/userBind/getBindUserInfo`）的 **请求头 `token`**。只有刚走完 OAuth 的那一批请求带这个头；页面在没有重新授权的情况下刷新或跳转后，请求头里的 `token` 是空的。
+
+它无法在服务端自动刷新（见下方「关于 token 有效期」），所以需要你手动抓一次包取得。
+
+> 每次进入公众号页面都会重新走 OAuth。如果抓包时没看到 `oauth/callback` 请求，请彻底关闭公众号网页（或清理微信网页缓存）后重新进入。
 
 ### 方式一：安卓 + HttpCanary / Stream（手机本机抓包，最简单）
 
@@ -56,9 +73,9 @@ http://cloudselfhelp-mobile.eslink.cc/#/index?token=<TOKEN>&opid=<OPID>
 2. 安装并信任抓包工具的 CA 证书（按工具内引导完成）。
 3. 打开抓包工具开始抓包。
 4. 打开微信 → 进入「泰能天然气」公众号 → 点进「自助缴费 / 我的账户」等入口页面，等待页面加载出账户信息。
-5. 回到抓包工具，筛选域名 `cloudselfhelp-mobile.eslink.cc`。
-6. 找到跳转到 `/#/index?token=...&opid=...` 的那条请求（或 302 响应头 `Location`），复制 URL 中 `token=` 后面那串 32 位十六进制字符串。
-   - 也可以直接找 `POST /cloudselfhelp/login` 请求，它的表单里 `token=...` 就是同一个值。
+5. 回到抓包工具，筛选域名 `channel-wechatserver.eslink.cc`。
+6. 找到 `GET /co/channel/oauth/callback?...` 这条请求（状态码 302），查看**响应头**里的 `Location`，复制 `token=` 后面那串 32 位十六进制字符串（到 `&opid` 之前为止）。
+   - 备选：筛选域名 `cloudselfhelp-mobile.eslink.cc`，打开 `oauth/callback` 之后最早的几条 `POST` 请求（如 `/cloudselfhelp/login`），在**请求头**里找到非空的 `token`，它就是同一个值。
 
 ### 方式二：电脑 + Charles / Fiddler（手机走电脑代理）
 
@@ -67,7 +84,9 @@ http://cloudselfhelp-mobile.eslink.cc/#/index?token=<TOKEN>&opid=<OPID>
 3. 手机 Wi‑Fi 设置里把代理指向电脑 IP + 端口。
 4. 手机浏览器访问 `chls.pro/ssl`（Charles）安装并信任证书。
 5. 微信里打开「泰能天然气」公众号进入自助缴费页面。
-6. 在 Charles 的记录中找到 `cloudselfhelp-mobile.eslink.cc` 域名下跳转到 `/#/index?token=...` 的请求，复制 `token` 值。
+6. 在 Charles 左侧展开 `https://channel-wechatserver.eslink.cc` → `co/channel/oauth/callback`，切到 **Response → Headers**，找到 `Location`，复制其中 `token=` 后面的值（到 `&opid` 之前为止）。Fiddler 中同样选中该请求，在 Inspectors → Headers 的响应部分查看 `Location`。
+   - 备选：展开 `http://cloudselfhelp-mobile.eslink.cc`，选中 `oauth/callback` 之后最早的 `POST` 请求（如 `cloudselfhelp/login`），在 **Request → Headers** 里复制非空的 `token` 值。
+   - 如果 `channel-wechatserver.eslink.cc` 的请求显示为加密的 `CONNECT` 或 `<unknown>`，说明 SSL 代理没生效，请检查第 2 步与第 4 步（iOS 还需在「设置 → 通用 → 关于本机 → 证书信任设置」中开启完全信任）。
 
 ### 填入集成
 
