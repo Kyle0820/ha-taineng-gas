@@ -43,48 +43,71 @@ def _ladder_prices(data: TainengEntryData) -> dict[str, Any]:
     return attrs
 
 
+def _to_float(value: Any) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _sum_details(details: list[dict], key: str) -> float | None:
+    values = [_to_float(d.get(key)) for d in details]
+    values = [v for v in values if v is not None]
+    return round(sum(values), 2) if values else None
+
+
+def _charge_bills(data: TainengEntryData) -> list[dict]:
+    """扣费记录（feeDetailList 非空），按日期从新到旧；充值记录不计入。"""
+    charges = [b for b in data.meter.bills if b.get("feeDetailList")]
+    return sorted(charges, key=lambda b: str(b.get("payDate") or ""), reverse=True)
+
+
 def _latest_bill(data: TainengEntryData) -> dict | None:
-    bills = data.meter.bills
-    return bills[0] if bills else None
+    charges = _charge_bills(data)
+    return charges[0] if charges else None
 
 
 def _latest_bill_money(data: TainengEntryData) -> float | None:
     bill = _latest_bill(data)
     if not bill:
         return None
-    try:
-        return float(bill.get("payMoney"))
-    except (TypeError, ValueError):
-        return None
+    return _sum_details(bill["feeDetailList"], "shouldFee")
 
 
 def _latest_bill_attrs(data: TainengEntryData) -> dict[str, Any]:
-    bills = data.meter.bills
-    latest = bills[0] if bills else {}
-    detail = (latest.get("feeDetailList") or [{}])[0] if latest else {}
+    latest = _latest_bill(data) or {}
+    details = latest.get("feeDetailList") or []
     history = []
-    for bill in bills:
-        d = (bill.get("feeDetailList") or [{}])
-        first = d[0] if d else {}
+    for bill in _charge_bills(data):
+        items = bill["feeDetailList"]
+        first = items[0]
         history.append(
             {
-                "缴费日期": bill.get("payDate"),
-                "金额": bill.get("payMoney"),
-                "方式": (bill.get("payMethodDes") or "").strip(),
-                "状态": bill.get("payStatus"),
-                "用量": first.get("feeQuantity"),
-                "本次读数": first.get("thisNum"),
+                "账单日期": first.get("billDate") or bill.get("payDate"),
+                "扣费日期": bill.get("payDate"),
+                "用量": _sum_details(items, "feeQuantity"),
+                "费用": _sum_details(items, "shouldFee"),
+                "本次读数": items[-1].get("thisNum"),
                 "上次读数": first.get("lateNum"),
-                "单价": first.get("unitPrice"),
-                "费用": first.get("shouldFee"),
+                "单价": [d.get("unitPrice") for d in items],
             }
         )
+    payments = [
+        {
+            "缴费日期": b.get("payDate"),
+            "金额": b.get("payMoney"),
+            "方式": (b.get("payMethodDes") or "").strip(),
+            "状态": b.get("payStatus"),
+        }
+        for b in data.meter.bills
+        if not b.get("feeDetailList")
+    ]
     return {
-        "最新缴费日期": latest.get("payDate"),
-        "最新用量": detail.get("feeQuantity"),
-        "缴费方式": (latest.get("payMethodDes") or "").strip(),
-        "缴费状态": latest.get("payStatus"),
+        "最新账单日期": (details[0].get("billDate") if details else None)
+        or latest.get("payDate"),
+        "最新用量": _sum_details(details, "feeQuantity") if details else None,
         "逐月明细": history,
+        "充值记录": payments,
     }
 
 
@@ -106,8 +129,9 @@ SENSORS: tuple[TainengSensorDescription, ...] = (
     TainengSensorDescription(
         key="current_month_qty",
         translation_key="current_month_qty",
+        device_class=SensorDeviceClass.GAS,
         native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
-        state_class=SensorStateClass.MEASUREMENT,
+        state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda d: d.meter.current_month_qty,
     ),
     TainengSensorDescription(
