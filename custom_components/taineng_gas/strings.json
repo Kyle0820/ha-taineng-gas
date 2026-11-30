@@ -1,0 +1,53 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "泰能天然气",
+        "description": "请填写从微信抓包得到的 token（重定向 URL 中的 token 参数）。获取方法见 README 抓包教程。",
+        "data": {
+          "token": "token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新认证泰能天然气",
+        "description": "token 已失效，请重新抓包获取新的 token 并填入。",
+        "data": {
+          "token": "token"
+        }
+      }
+    },
+    "error": {
+      "invalid_token": "token 不能为空",
+      "invalid_auth": "token 无效或已过期",
+      "cannot_connect": "无法连接服务器",
+      "no_users": "该账号下未查询到绑定户",
+      "unknown": "发生未知错误"
+    },
+    "abort": {
+      "already_configured": "该账号已配置",
+      "reauth_successful": "重新认证成功"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "泰能天然气选项",
+        "data": {
+          "scan_interval_hours": "更新间隔（小时）"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "account_balance": { "name": "账户余额" },
+      "meter_balance": { "name": "表内余额" },
+      "current_month_qty": { "name": "当月用气量" },
+      "meter_reading": { "name": "表读数" },
+      "battery_voltage": { "name": "电池电压" },
+      "residual_quantity": { "name": "剩余气量" },
+      "current_price": { "name": "当前阶梯单价" },
+      "latest_bill": { "name": "最近账单金额" }
+    }
+  }
+}

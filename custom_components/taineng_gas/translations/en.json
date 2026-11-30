@@ -1,0 +1,53 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Taineng Gas",
+        "description": "Enter the token captured from the WeChat page (the token query parameter in the redirect URL). See the README for a capture tutorial.",
+        "data": {
+          "token": "Token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Taineng Gas",
+        "description": "The token has expired. Capture a new token and enter it here.",
+        "data": {
+          "token": "Token"
+        }
+      }
+    },
+    "error": {
+      "invalid_token": "Token must not be empty",
+      "invalid_auth": "Token is invalid or expired",
+      "cannot_connect": "Failed to connect to the server",
+      "no_users": "No bound accounts found",
+      "unknown": "Unexpected error occurred"
+    },
+    "abort": {
+      "already_configured": "Account is already configured",
+      "reauth_successful": "Re-authentication successful"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Taineng Gas options",
+        "data": {
+          "scan_interval_hours": "Update interval (hours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "account_balance": { "name": "Account balance" },
+      "meter_balance": { "name": "Meter balance" },
+      "current_month_qty": { "name": "Current month usage" },
+      "meter_reading": { "name": "Meter reading" },
+      "battery_voltage": { "name": "Battery voltage" },
+      "residual_quantity": { "name": "Residual gas" },
+      "current_price": { "name": "Current tier price" },
+      "latest_bill": { "name": "Latest bill amount" }
+    }
+  }
+}

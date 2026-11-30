@@ -1,0 +1,12 @@
+{
+  "domain": "taineng_gas",
+  "name": "泰能天然气",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/kyler/ha-taineng-gas",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/kyler/ha-taineng-gas/issues",
+  "requirements": ["cryptography>=42.0.0"],
+  "version": "1.0.0"
+}
