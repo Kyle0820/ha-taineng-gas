@@ -1,0 +1,64 @@
+{
+  "_comment": "结构取自抓包中的 /cloudselfhelp/login 请求与响应；token、cookie 均为合成值。",
+  "login_with_token": {
+    "request": {
+      "url": "http://cloudselfhelp-mobile.eslink.cc/cloudselfhelp/login",
+      "method": "POST",
+      "headers": {
+        "Host": "cloudselfhelp-mobile.eslink.cc",
+        "oAuthType": "AUTH_MOBILE",
+        "X-Requested-With": "XMLHttpRequest",
+        "Accept": "application/json, text/plain, */*",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "token": "0123456789abcdef0123456789abcdef",
+        "Origin": "http://cloudselfhelp-mobile.eslink.cc",
+        "Referer": "http://cloudselfhelp-mobile.eslink.cc/",
+        "Cookie": "SESSION=SYNTHETICSESSION"
+      },
+      "body": "token=0123456789abcdef0123456789abcdef"
+    },
+    "response": {
+      "status": 200,
+      "headers": { "Content-Type": "application/json;charset=UTF-8" },
+      "body": "{\"message\":\"运行正确\",\"responseCode\":\"100000\",\"result\":\"success\"}"
+    }
+  },
+  "login_reload_without_token": {
+    "_comment": "页面没走 OAuth 再次加载：无 token 请求头、body 为空 token=，仍靠 SESSION 返回 100000",
+    "request": {
+      "url": "http://cloudselfhelp-mobile.eslink.cc/cloudselfhelp/login",
+      "method": "POST",
+      "headers": {
+        "Host": "cloudselfhelp-mobile.eslink.cc",
+        "oAuthType": "AUTH_MOBILE",
+        "X-Requested-With": "XMLHttpRequest",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Origin": "http://cloudselfhelp-mobile.eslink.cc",
+        "Referer": "http://cloudselfhelp-mobile.eslink.cc/",
+        "Cookie": "SESSION=SYNTHETICSESSION"
+      },
+      "body": "token="
+    },
+    "response": {
+      "status": 200,
+      "headers": { "Content-Type": "application/json;charset=UTF-8" },
+      "body": "{\"message\":\"运行正确\",\"responseCode\":\"100000\",\"result\":\"success\"}"
+    }
+  },
+  "login_rejected": {
+    "request": {
+      "url": "http://cloudselfhelp-mobile.eslink.cc/cloudselfhelp/login",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "token": "0123456789abcdef0123456789abcdef"
+      },
+      "body": "token=0123456789abcdef0123456789abcdef"
+    },
+    "response": {
+      "status": 200,
+      "headers": { "Content-Type": "application/json;charset=UTF-8" },
+      "body": "{\"message\":\"登录失败\",\"responseCode\":\"900000\",\"result\":null}"
+    }
+  }
+}

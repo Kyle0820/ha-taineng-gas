@@ -32,8 +32,10 @@
     "step": {
       "init": {
         "title": "Taineng Gas options",
+        "description": "Webhook ID: `{webhook_id}`\n\nWebhook URL: `{webhook_url}`\n\nPut the webhook ID into `webhook_id` in the Shadowrocket module `argument=`, and use an HA address reachable from your phone (see README). Treat the webhook ID like a password.",
         "data": {
-          "scan_interval_hours": "Update interval (hours)"
+          "scan_interval_hours": "Update interval (hours)",
+          "webhook_local_only": "Only accept token pushes from the local network"
         }
       }
     }

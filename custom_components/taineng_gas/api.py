@@ -103,6 +103,12 @@ class TainengApiClient:
     def token(self) -> str:
         return self._token
 
+    def set_token(self, token: str) -> None:
+        """替换 token，并丢弃旧 SESSION，让下次登录只依赖新 token。"""
+        self._token = token
+        self._logged_in = False
+        self._session.cookie_jar.clear()
+
     def _headers(self, host: str, *, form: bool = False) -> dict[str, str]:
         content_type = (
             "application/x-www-form-urlencoded"

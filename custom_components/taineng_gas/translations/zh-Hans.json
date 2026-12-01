@@ -32,8 +32,10 @@
     "step": {
       "init": {
         "title": "泰能天然气选项",
+        "description": "webhook ID：`{webhook_id}`\n\nwebhook 地址：`{webhook_url}`\n\n把 webhook ID 填进 Shadowrocket 模块 `argument=` 里的 `webhook_id`，HA 地址填手机能访问到的地址（见 README）。webhook ID 相当于密码，不要分享。",
         "data": {
-          "scan_interval_hours": "更新间隔（小时）"
+          "scan_interval_hours": "更新间隔（小时）",
+          "webhook_local_only": "仅允许局域网推送 token"
         }
       }
     }
