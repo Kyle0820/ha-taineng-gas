@@ -2,7 +2,7 @@
 #!desc=从公众号菜单打开泰能网页时，把 token 推送到 Home Assistant。只需修改下面 argument= 里的 ha_url 和 webhook_id。
 
 [Script]
-泰能token推送 = type=http-response,pattern=^https?:\/\/cloudselfhelp-mobile\.eslink\.cc\/cloudselfhelp\/login,requires-body=1,max-size=65536,timeout=10,script-path=https://raw.githubusercontent.com/kyler/ha-taineng-gas/main/shadowrocket/taineng_gas.js,argument=ha_url=http://homeassistant.local:8123&webhook_id=在这里填webhook_id
+泰能token推送 = type=http-response,pattern=^https?:\/\/cloudselfhelp-mobile\.eslink\.cc\/cloudselfhelp\/login,requires-body=1,max-size=65536,timeout=10,script-path=https://raw.githubusercontent.com/Kyle0820/ha-taineng-gas/main/shadowrocket/taineng_gas.js,argument=ha_url=http://homeassistant.local:8123&webhook_id=在这里填webhook_id
 
 [MITM]
 hostname = %APPEND% cloudselfhelp-mobile.eslink.cc

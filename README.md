@@ -129,7 +129,7 @@ token 能在两个位置找到，任选其一：
 
 1. Shadowrocket → 配置 → **模块** → 右上角 ＋，填入模块地址：
    ```
-   https://raw.githubusercontent.com/kyler/ha-taineng-gas/main/shadowrocket/taineng_gas.sgmodule
+   https://raw.githubusercontent.com/Kyle0820/ha-taineng-gas/main/shadowrocket/taineng_gas.sgmodule
    ```
    如果仓库是私有的或还没推送，可以把 `shadowrocket/taineng_gas.js` 和 `shadowrocket/taineng_gas.sgmodule` 传到手机，在 Shadowrocket 里用本地文件导入，并把模块里的 `script-path=` 改成脚本的本地文件名（或你自己能访问的 URL）。
 2. 编辑模块，只改这一处：`argument=ha_url=http://homeassistant.local:8123&webhook_id=在这里填webhook_id`
