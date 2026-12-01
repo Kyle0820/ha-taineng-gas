@@ -49,7 +49,8 @@
       "battery_voltage": { "name": "Battery voltage" },
       "residual_quantity": { "name": "Residual gas" },
       "current_price": { "name": "Current tier price" },
-      "latest_bill": { "name": "Latest bill amount" }
+      "latest_bill": { "name": "Latest bill amount" },
+      "latest_bill_month": { "name": "Latest bill month" }
     }
   }
 }

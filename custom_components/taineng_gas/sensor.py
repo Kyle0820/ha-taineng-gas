@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -111,6 +112,45 @@ def _latest_bill_attrs(data: TainengEntryData) -> dict[str, Any]:
     }
 
 
+def _latest_bill_date(data: TainengEntryData) -> str | None:
+    """最新扣费记录的账单日期，缺失时用扣费日期。"""
+    bill = _latest_bill(data)
+    if not bill:
+        return None
+    details = bill.get("feeDetailList") or []
+    return (details[0].get("billDate") if details else None) or bill.get("payDate")
+
+
+def _parse_date(value: Any) -> date | None:
+    """解析 "2026-12-01 04:21" 或 "20261201145118" 的日期部分。"""
+    digits = "".join(ch for ch in str(value or "") if ch.isdigit())
+    if len(digits) < 8:
+        return None
+    try:
+        return date(int(digits[:4]), int(digits[4:6]), int(digits[6:8]))
+    except ValueError:
+        return None
+
+
+def _latest_bill_month(data: TainengEntryData) -> str | None:
+    """最近账单的用气月份。
+
+    每月 1 日结算上个月的用气，账单计到结算日前一天，所以取账单日期前一天所在月。
+    """
+    bill_date = _parse_date(_latest_bill_date(data))
+    if bill_date is None:
+        return None
+    return (bill_date - timedelta(days=1)).strftime("%Y-%m")
+
+
+def _latest_bill_month_attrs(data: TainengEntryData) -> dict[str, Any]:
+    bill = _latest_bill(data) or {}
+    return {
+        "账单日期": _latest_bill_date(data),
+        "扣费日期": bill.get("payDate"),
+    }
+
+
 SENSORS: tuple[TainengSensorDescription, ...] = (
     TainengSensorDescription(
         key="account_balance",
@@ -173,6 +213,13 @@ SENSORS: tuple[TainengSensorDescription, ...] = (
         native_unit_of_measurement=CURRENCY_CNY,
         value_fn=_latest_bill_money,
         attr_fn=_latest_bill_attrs,
+    ),
+    TainengSensorDescription(
+        key="latest_bill_month",
+        translation_key="latest_bill_month",
+        icon="mdi:calendar-month",
+        value_fn=_latest_bill_month,
+        attr_fn=_latest_bill_month_attrs,
     ),
 )
 

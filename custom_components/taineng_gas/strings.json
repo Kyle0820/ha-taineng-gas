@@ -49,7 +49,8 @@
       "battery_voltage": { "name": "电池电压" },
       "residual_quantity": { "name": "剩余气量" },
       "current_price": { "name": "当前阶梯单价" },
-      "latest_bill": { "name": "最近账单金额" }
+      "latest_bill": { "name": "最近账单金额" },
+      "latest_bill_month": { "name": "最近账单月份" }
     }
   }
 }
